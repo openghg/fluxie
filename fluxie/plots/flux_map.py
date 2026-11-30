@@ -856,9 +856,9 @@ def plot_flux_map_over_time(
             if row == 0 and include_title_and_labels:
                 # Column titles
                 ax_i.set_title(time_label)
-            if col == 0 and not plot_combined and include_title_and_labels:
+            if col == 0 and include_title_and_labels:
                 # Row titles
-                ax_i.set_ylabel(model_labels.get(model, model))
+                ax_i.set_ylabel(ds.attrs["model_label"])
 
             # Add sites and markers if specified
             if add_sites:
