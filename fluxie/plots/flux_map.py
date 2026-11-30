@@ -80,7 +80,7 @@ def prepare_map_data_to_plot(
 
     ds_to_plot = dict()
 
-    if (plot_combined if isinstance(plot_combined, bool) else any(plot_combined)):
+    if plot_combined if isinstance(plot_combined, bool) else any(plot_combined):
         combined_models_dict = get_combined_models_dict(
             list(ds_dict.keys()), plot_combined, combined_models_dict
         )
