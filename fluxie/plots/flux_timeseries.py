@@ -248,7 +248,7 @@ def prepare_data_to_plot(
     # Add combined dataset(s) to plot
     if any(plot_combined):
         combined_models_dict = get_combined_models_dict(
-            ds_all_region.keys(), plot_combined, combined_models_dict
+            ds_all_region.keys(), True if is_plot_combined_single_true else plot_combined, combined_models_dict
         )
 
         combined_resample = [
