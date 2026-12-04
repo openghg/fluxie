@@ -146,6 +146,8 @@ def plot_flux_map(
     marker_color: str | None = None,
     plot_combined: bool | list[bool] = False,
     combined_models_dict: dict[str, list[str]] | None = None,
+    shrink_factor: float = 1.0,
+    colobar_pad: float = 0.05,
 ) -> plt.Figure:
     """
     Plot posterior and prior fluxes and the difference between them for all models, time averaged.
@@ -399,6 +401,8 @@ def plot_flux_map(
                     n_cbar=n_rows,
                     idx_cbar=row,
                     colorbar_type=colorbar_type,
+                    shrink_factor=shrink_factor,
+                    pad=colobar_pad,
                 )
     return fig
 

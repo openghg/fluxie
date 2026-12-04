@@ -63,7 +63,7 @@ def update_list_params(
     return updated_params
 
 
-def add_colorbar(fig, ax, im, extend, label, n_cbar, idx_cbar, colorbar_type="row"):
+def add_colorbar(fig, ax, im, extend, label, n_cbar, idx_cbar, colorbar_type="row", shrink_factor=1.0, pad=0.05):
     """Add a colorbar to the plot."""
 
     if colorbar_type == "row":
@@ -105,7 +105,8 @@ def add_colorbar(fig, ax, im, extend, label, n_cbar, idx_cbar, colorbar_type="ro
         else:
             target_ax = ax
 
-        cbar = fig.colorbar(im, ax=target_ax, orientation="vertical", extend=extend)
+        cbar = fig.colorbar(
+            im, ax=target_ax, orientation="vertical", extend=extend, shrink=shrink_factor, pad=pad)
 
     else:
         raise ValueError(
