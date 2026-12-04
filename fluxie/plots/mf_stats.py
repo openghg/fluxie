@@ -356,7 +356,8 @@ def plot_stats_mf(
         (
             f'{species_info["species_print"]}{stats_str} model performance versus mole fraction observations{mf_str}'
             f"\n{start_date} to {end_date}{end_space}"
-        )
+        ),
+        fontsize = 13,
     )
 
     return fig
