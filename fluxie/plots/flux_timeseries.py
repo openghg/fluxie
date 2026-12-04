@@ -332,7 +332,7 @@ def add_line_plot(
     if variable == "posterior":
         kwargs_plot = dict(
             ls="-",
-            lw=3 if highlighted_line else 1.5,
+            lw=3,
             alpha=1.0,
             label=ds.attrs["model_label"],
         )
@@ -340,7 +340,7 @@ def add_line_plot(
     elif variable == "prior":
         kwargs_plot = dict(
             ls="--",
-            lw=1.5 if highlighted_line else 1.0,
+            lw=3,
             alpha=1.0 if highlighted_line else 0.7,
             label=ds.attrs["model_label"] + " prior",
         )
@@ -476,6 +476,7 @@ def add_inventory_barplot(
             yerr=yerr,
             error_kw={"ecolor": inventory.plot_color, "capsize": 2},
             zorder=0,
+            linewidth=3,
         )
 
         tmp = pd.DataFrame(
