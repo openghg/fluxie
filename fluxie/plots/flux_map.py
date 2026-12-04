@@ -243,7 +243,7 @@ def plot_flux_map(
     var_diff = "posterior_prior_diff"
 
     if plot_inversion_grid_flux:
-        var_prior += "_inversion_grid"
+        # var_prior += "_inversion_grid" #NOTE Melo et al.: quick hack to plot prior at the full resolution but posterior at inversion grid
         var_posterior += "_inversion_grid"
         var_diff += "_inversion_grid"
 
