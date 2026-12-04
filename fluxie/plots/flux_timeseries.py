@@ -948,10 +948,15 @@ def add_title(
     print_country = country_equivalent.get(country, country)
     title = ""
 
+    # Quick fix for Fig.13 (alternative: implement user-defined titles)
+    if model and len(model) == 2:
+        print_model = f"{model[1]}\n"
+
     if country_codes_as_titles and country in r_data["regions"].keys():
         title = f'{print_model}{print_country}\n{r_data["regions"][country]}'
     elif country_codes_as_titles == False:
-        title = f"{print_model}{print_country}"
+        # Quick fix for Fig.S6 (alternative: implement user-defined titles)
+        title = f"{print_country}"
     elif country_codes_as_titles == None:
         title = f"{print_model}".replace("\n", "")
     else:
