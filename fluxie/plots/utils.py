@@ -369,8 +369,8 @@ def add_site_markers(ax, site_info, color, site_marker="o"):
         ax.scatter(
             site_data["longitude"],
             site_data["latitude"],
-            facecolor="none",
-            edgecolor=color,
+            facecolor=color, #NOTE Melo et al.: quick fix to use non filled marker ("x")
+            #edgecolor=color,
             marker=site_marker,
             s=30,
             zorder=2,
