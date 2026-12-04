@@ -468,7 +468,8 @@ def read_model_output(
 
         # Read file
         logger.info(f"Reading {file_type} file: {filepath}")
-        ds_all[m] = xr.open_dataset(filepath)
+        with xr.open_dataset(filepath, engine="netcdf4") as ds: #NOTE Melo et al.: fix to avoid error due to excessive opened files (add to devel?)
+            ds_all[m] = ds.load()
 
         # Fix variables and attributes
         ds_all[m] = edit_vars_and_attributes(
