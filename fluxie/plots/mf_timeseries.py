@@ -405,7 +405,7 @@ def _create_figure(
     ncols = (
         2 if (histogram_type and histogram_type != "none") and not aggreg_month else 1
     )
-    lenght = 8 if aggreg_month else 15
+    lenght = 8 if aggreg_month else 12
 
     fig, ax = plt.subplots(
         nrows,
@@ -835,7 +835,7 @@ def plot_timeseries(
         )
 
         leg = ax[iax, 0].legend(
-            ncol=2, framealpha=0.75, borderpad=0.2, columnspacing=1.0
+            ncol=4, framealpha=0.75, borderpad=0.2, columnspacing=1.0
         )
         try:
             for l in leg.legend_handles:
@@ -855,7 +855,7 @@ def plot_timeseries(
             rotate_xticks=presentation_mode,
         )
 
-        ax[iax, 0].grid(color="lightgrey", linestyle="-", linewidth=0.7)
+        ax[iax, 0].grid(color="lightgrey", linestyle="-", linewidth=0.7, which='both')
         ax[iax, 0].set_axisbelow(True)
 
         # add vertical lines
@@ -1312,7 +1312,7 @@ def plot_sites_list_mf(
             ),
             borderpad=0.4,
             columnspacing=1.0,
-            bbox_to_anchor=[0.5, 0.96],
+            bbox_to_anchor=[0.5, 1.05],
         )
 
         _add_xlims_and_ticks(
@@ -1322,7 +1322,7 @@ def plot_sites_list_mf(
             aggreg_month=aggreg_month,
         )
 
-        ax[iaxes].grid(color="lightgrey", linestyle="-", linewidth=0.7)
+        ax[iaxes].grid(color="lightgrey", linestyle="-", linewidth=0.7, which='both')
         ax[iaxes].set_axisbelow(True)
 
     logger.info(
