@@ -505,7 +505,7 @@ def _add_xlims_and_ticks(
         ax.xaxis.set_minor_locator(MonthLocator())
         ax.xaxis.set_major_locator(YearLocator())
 
-    elif year_range > timedelta(days=365.25):
+    elif year_range > timedelta(days=360):
         ax.xaxis.set_minor_locator(MonthLocator())
         ax.xaxis.set_major_locator(YearLocator())
 
