@@ -6,9 +6,11 @@ import xarray as xr
 import numpy as np
 
 from fluxie import config
-from fluxie.operators.select import slice_site
+from fluxie.operators.select import slice_site, get_unique_sites
 from fluxie.types import VariableType
 import matplotlib.pyplot as plt
+from fluxie.plots.mf_timeseries import _prepare_data_to_plot, _get_unit, PlotTypes
+from fluxie.plots.utils import add_subplot_label
 
 logger = logging.getLogger(__name__)
 
@@ -196,5 +198,113 @@ def plot_correlation(
     ax.set_ylabel(y_label)
     ax.set_title(f"Correlation between {x_label} and {y_label}")
     ax.legend()
+
+    return fig
+
+def plot_correlation_basic(
+    ds_all: dict[str, xr.Dataset],
+    variable: tuple[str, str],
+    species: str | None = None,
+    model_colors: dict[str, str] | None = None,
+    model_labels: dict[str, dict] = {},
+    config_data: dict[str, dict] = {},
+    scatter_size: float = 1.5,
+    lims: LimsTuple | tuple[LimsTuple, LimsTuple] | None = None,
+    figsize: tuple[float, float] = (10, 10),
+    add_label: bool | str = False,
+):
+    """
+    Plot correlation between two timeseries: two variables from multiple datasets.
+    Based on plot_correlation, adapted for Melo et al. to plot multiple datasets.
+
+    Args:
+    ds_all (dict): Dictionary of xarray datasets for each model.
+    variable (str | tuple):
+        Variable(s) to plot. 2 variables must be provided as a tuple.
+    species (str, optional): Species to plot. Defaults to None.
+    model_colors (dict, optional): Dictionary of model colors. Defaults to None.
+    model_labels (dict, optional): Dictionary of model labels. Defaults to {}.
+    config_data (dict, optional): Configuration data. Defaults to {}.
+    scatter_size (float, optional): Size of scatter points. Defaults to 1.5.
+    lims (LimsTuple | tuple[LimsTuple, LimsTuple] | None, optional):
+        Limits for the x and y axes. If None, defaults to matplotlib limits.
+        If a single tuple is provided, it is used for both axes.
+        If two tuples are provided, they are used for x and y axes respectively.
+    figsize (tuple[float, float], optional):
+        Size of each subplot. Defaults to (10, 10).
+    add_label (bool | str, optional):
+        If True, add roman letter labels at the top left corner of each panel. Default to False.
+        Labels will start at "a)" or at the designated letter if add_label is set to a string.
+
+    Returns:
+        matplotlib.figure.Figure: The figure object containing the plot.
+    """
+
+    if not isinstance(variable, (list, tuple)) or len(variable) != 2:
+        raise ValueError(
+            "'variable' must be a list or tuple of two variable names."
+        )
+    
+    species_print = config_data.get("species_info", {}).get(species, {}).get("species_print","")
+    sites = get_unique_sites(ds_all)
+
+    # Create figure
+    nrows, ncols = 1, len(sites)
+    xlen, ylen = figsize
+    fig, ax = plt.subplots(nrows, ncols, figsize=(xlen*ncols, ylen*nrows))
+
+    # Define axis labels
+    x_label, y_label = config.mf_labels.get(variable[0], variable[0]), config.mf_labels.get(variable[1], variable[1])
+    x_label, y_label = f"{species_print} {x_label}", f"{species_print} {y_label}"
+
+    # Define axis limits
+    x_lims: LimsTuple | None = None
+    y_lims: LimsTuple | None = None
+    match lims:
+        case None:
+            # Use default matplotlib limits
+            x_lims, y_lims = None, None
+        case ((x_min, x_max), (y_min, y_max)):
+            # Use the provided limits
+            x_lims, y_lims = lims[0], lims[1]
+        case (lim_min, lim_max):
+            # Use the provided limits for both x and y
+            x_lims, y_lims = lims, lims
+        case _:
+            raise ValueError(
+                "lims must be a tuple of two tuples or a single tuple."
+                f" Got {lims=} instead."
+            )
+
+    # Select and plot
+    for i,s in enumerate(sites):
+        ds_all_site = slice_site(ds_all, s)
+        ds_to_plot = _prepare_data_to_plot(ds_all_site, include=list(variable), diff_include=None, aggreg_month=False, time_freq_min=None, plot_type=PlotTypes.TOGETHER)
+        unit = _get_unit(ds_to_plot)
+
+        for m, ds in ds_to_plot.items():
+            ax[i].scatter(
+                ds[variable[0]].sel(percentile="mean"),
+                ds[variable[1]].sel(percentile="mean"),
+                label=model_labels.get(m,m) if i == 0 else "",
+                alpha=0.6,
+                s=scatter_size,
+                color=model_colors.get(m,[config.get_default_colors()])[0]
+            )
+        ax[i].set_xscale('log')
+        ax[i].set_yscale('log')
+        ax[i].set_xlim(x_lims)
+        ax[i].set_ylim(y_lims)
+        ax[i].set_xlabel(f"{x_label} [{unit}]")
+        if i == 0:
+            ax[i].set_ylabel(f"{y_label} [{unit}]")
+        ax[i].set_title(s)
+        ax[i].grid(color="lightgrey", linestyle="-", linewidth=0.7)
+
+    fig.legend(loc="upper center", ncol=3, borderpad=0.4,
+                columnspacing=1.0,
+                bbox_to_anchor=(0.5, 1.05))
+
+    add_subplot_label(ax, add_label)
 
     return fig
