@@ -472,7 +472,7 @@ def add_inventory_barplot(
             edgecolor=inventory.plot_color,
             align="edge",
             fill=False,
-            label=f"{'NID' if annex_mode else 'Inventory'} {inventory.year}",
+            label=f"NID {inventory.year}",
             yerr=yerr,
             error_kw={"ecolor": inventory.plot_color, "capsize": 2},
             zorder=0,
