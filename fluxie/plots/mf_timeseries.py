@@ -11,9 +11,9 @@ from calendar import month_abbr
 
 import matplotlib.pyplot as plt
 from matplotlib.axes import Axes
-from matplotlib.dates import MonthLocator, YearLocator, DayLocator, DateFormatter
+from matplotlib.dates import MonthLocator, YearLocator, DayLocator, DateFormatter, num2date
 from matplotlib.figure import Figure
-from matplotlib.ticker import NullFormatter
+from matplotlib.ticker import NullFormatter, FuncFormatter
 
 from fluxie import config
 from fluxie.plots.utils import set_min_decimal_points, add_subplot_label, add_vlines
@@ -448,6 +448,16 @@ def _get_unit(ds_dict: dict[str, xr.Dataset]) -> str:
 
     return plot_units[0]
 
+def minor_tick_formatter(x, pos):
+    xdate = num2date(x)
+    # Add day label every 5 days
+    if xdate.day % 5 == 0 and xdate.day != 30:
+        daytag = xdate.strftime('%d')
+        if daytag[0] == "0":
+            daytag = daytag[1]
+        return daytag
+    return ""  # No label
+
 
 def _add_xlims_and_ticks(
     ax: Axes,
@@ -499,8 +509,8 @@ def _add_xlims_and_ticks(
         ax.xaxis.set_minor_locator(MonthLocator())
         ax.xaxis.set_major_locator(YearLocator())
 
-        fmt_minor = DateFormatter("%b")
-        fmt_major = DateFormatter("%b\n%Y")
+        fmt_minor = DateFormatter("%Y-%m")
+        fmt_major = DateFormatter("%Y-%m")
         ax.xaxis.set_minor_formatter(fmt_minor)
         ax.xaxis.set_major_formatter(fmt_major)
 
@@ -508,8 +518,10 @@ def _add_xlims_and_ticks(
         ax.xaxis.set_minor_locator(DayLocator())
         ax.xaxis.set_major_locator(MonthLocator())
 
-        fmt_major = DateFormatter("%b\n%Y")
+        fmt_major = DateFormatter("%Y-%m-%d")
+        fmt_minor = FuncFormatter(minor_tick_formatter)
         ax.xaxis.set_major_formatter(fmt_major)
+        ax.xaxis.set_minor_formatter(fmt_minor)
 
     else:
         ax.xaxis.set_minor_locator(DayLocator())
