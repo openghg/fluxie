@@ -9,8 +9,7 @@ from typing import Literal, Tuple
 from pathlib import Path
 from datetime import date, datetime, timedelta
 from calendar import isleap, month_abbr, monthrange
-import string
-import itertools
+from itertools import cycle
 
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
@@ -318,6 +317,7 @@ def add_line_plot(
     variable: Literal["posterior", "prior"],
     highlighted_line: bool = False,
     add_unc: bool = False,
+    dash_pattern: cycle | None = None,
 ) -> dict[str, dict]:
     """
     Plot the posterior/prior data on the axis. The variable posterior/prior of the dataset ds is plotted as a line (color and label found in the dataset
@@ -346,6 +346,7 @@ def add_line_plot(
             lw=3,
             alpha=1.0 if highlighted_line else 0.7,
             label=ds.attrs["model_label"] + " prior",
+            dashes=next(dash_pattern) if dash_pattern else (3.7, 1.6)
         )
         alpha_unc = 0.1
     else:
@@ -1101,6 +1102,7 @@ def plot_country_flux(
     legend_loc: tuple[float, float] | None = None,
     constrained_layout: bool = True,
     custom_label_order: list[int] | None = None,
+    dash_pattern: list[tuple[float, float]] | None = None,
 ) -> Figure | tuple[Figure, dict[str, dict]]:
     """
     Timeseries plot of prior and posterior country fluxes, from list of
@@ -1213,6 +1215,10 @@ def plot_country_flux(
     # Create figure
     fig, axes = create_fig_and_axes(len(plot_regions), False, nb_plot_models, constrained_layout)
 
+    # Create iterative cycle
+    if dash_pattern:
+        dash_pattern = cycle(dash_pattern)
+
     # Iterate over each regions
     for i, country in enumerate(plot_regions):
 
@@ -1274,6 +1280,7 @@ def plot_country_flux(
                         variable="prior",
                         highlighted_line=not annex_mode,
                         add_unc=add_prior_unc,
+                        dash_pattern=dash_pattern
                     )
                     plotted_data_df = pd.concat(
                         [plotted_data_df, prior_df], ignore_index=True
