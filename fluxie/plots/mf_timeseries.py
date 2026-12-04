@@ -665,7 +665,6 @@ def add_unc_plot(
             Type of plot to use for uncertainty ("Errorbar" or "FillBetween").
             If None, nothing is plotted.
     """
-
     if plot_type is None:
         return
 

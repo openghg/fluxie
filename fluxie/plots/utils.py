@@ -1124,10 +1124,7 @@ def stack_plot(
 
 
 def get_lighter_color(color: str | tuple[float]) -> str:
-    """
-    Blends some white into the original color
-    """
-
+    """Blend some white into the original color."""
     return mcolors.to_hex(tuple(0.6 * c + 0.4 for c in mcolors.to_rgb(color)))
 
 
@@ -1144,7 +1141,6 @@ def autocomplete_model_colors(
     Returns:
         model_colors: update dictionary with all models and colors for plotting
     """
-
     model_colors = {m: color_list.copy() for m, color_list in model_colors.items()}
 
     # Add second lighter color if not present
@@ -1171,19 +1167,18 @@ def get_combined_models_dict(
     Define dictionary with models to combine.
 
     Args:
-        models (list):
+        models:
             List of models to plot.
-        plot_combined (bool | list of bool):
+        plot_combined:
             If True, the model is included in combined average result to be plotted. List must be of same size as models, e.g. [False, True, True].
             If a single boolean is provided, the same flag is assumed for all models.
-        combined_models_dict (dict of lists):
+        combined_models_dict:
             Dictionary defining the different combined models to plot if plot_combined = True. Keys are the name of the combined model.
 
     Returns:
         combined_models_dict (dict of lists):
             Updated dictionary defining the different combined models to plot.
     """
-
     if isinstance(plot_combined, bool) and plot_combined:
         if combined_models_dict is None:
             # combine all models

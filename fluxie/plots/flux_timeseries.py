@@ -116,7 +116,6 @@ def create_fig_and_axes(
     Returns:
         fig, axes: fig and flattened axes
     """
-
     # Get number of rows and colums
     if nb_model_panels > 1:
         n_rows = nb_subplots
@@ -883,9 +882,10 @@ def add_title(
     r_data: dict,
     country_codes_as_titles: bool | None,
     model: str | list[str] | None = None,
-):
+) -> None:
     """
     Add title to matplotlib axes either as the region code or as the full region name whose flux are plotted.
+
     If a subset of inversion systems are plotted in each subpanel, this is added to the title.
 
     Args:
@@ -897,7 +897,6 @@ def add_title(
         model: model or list of models plotted in the subpanel.
             If None, all models are being plotted and no model info is added to the title.
     """
-
     # Build title
     print_model = f"{model}\n" if model else ""
     print_country = country_equivalent.get(country, country)
@@ -917,8 +916,14 @@ def add_title(
     ax.set_title(title)
 
 
-def add_subplot_label(axes: list[Axes], add_label: bool | str):
+def add_subplot_label(axes: list[Axes], add_label: bool | str) -> None:
+    """
+    Add sequential letter labels to subplots.
 
+    Args:
+        axes: axes to label.
+        add_label: False to omit labels, True to start at "a", or a starting lowercase letter.
+    """
     if not (add_label):
         return
 
@@ -1125,6 +1130,7 @@ def plot_country_flux(
             Labels will start at "a)" or at the designated letter if add_label is set to a string.
         split_models: if True, plots each inversion system in a different subpanel.
             A list of inversion systems or a list per panel can also be specified (e.g. [["InTEM", "ELRIS"], ["InTEM", "RHIME"]] for 2 panels)
+
     Returns:
         fig: A plot per country/region.
         plotted_data_df: If return_res, return also a dataframe containing the plotted results. The columns of this dataframe are "type" (possible values "prior"/"posterior"/"inventory"),

@@ -46,25 +46,25 @@ def prepare_map_data_to_plot(
     Combine and resample gridded data according to plotting options.
 
     Args:
-        ds_all (dictionary of datasets):
+        ds_all:
             Dictionary of fluxes xarray datasets.
-        var (str | list of str):
+        var:
             Variable or list of variables to plot.
-        sector (str):
+        sector:
             Emissions sector to plot.
-        model_labels (dict of str):
+        model_labels:
             Labels of each dataset.
-        plot_combined (bool | list of bool):
+        plot_combined:
             If True, the model is included in combined average result to be plotted. List must be of same size as models, e.g. [False, True, True].
             If a single boolean is provided, the same flag is assumed for all models.
-        combined_models_dict (dict of lists):
+        combined_models_dict:
             Dictionnary defining the different combined models to plot if plot_combined = True. Keys are the name of the combined model.
-        dt (int):
+        dt:
             If chop_by = 'year' or 'month', dt is the number of time steps (in chop_by units) to use in the averaging
-        chop_by (str or list):
+        chop_by:
             Time units to perform the average, options for 'year', 'month' and 'season'.
             Alternatively, a list of starting dates or months number can be provided.
-        resample_uncert_correlation (bool):
+        resample_uncert_correlation:
             If True, uncertainties are averaged directly.
             If False, uncertainties are calculated as RMSE-like aggregation.
 
@@ -74,7 +74,6 @@ def prepare_map_data_to_plot(
         time_labels (list of str):
             Labels for each resampled period (e.g., "2020", "2020/03—2020/05").
     """
-
     # Prepare dataset with variables to plot
     ds_dict = {m: define_var_plot(ds, var, sector) for m, ds in ds_all.items()}
 
@@ -214,6 +213,7 @@ def plot_flux_map(
             If a single boolean is provided, the same flag is assumed for all models.
         combined_models_dict:
             Dictionnary defining the different combined models to plot if plot_combined = True. Keys are the name of the combined model.
+
     Returns:
         fig:
             Three maps, for each model, of the flux prior, the flux posterior and the difference between both.
@@ -732,6 +732,7 @@ def plot_flux_map_over_time(
             Marker color.
         combined_models_dict:
             Dictionnary defining the different combined models to plot if plot_combined = True. Keys are the name of the combined model.
+
     Returns:
         fig:
             A plot of spatial flux of the variable specified in var
