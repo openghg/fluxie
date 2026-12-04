@@ -780,12 +780,54 @@ def add_xlims_and_ticks(
     ax.set_xlim(xlim)
 
 
+def reorder_handles_rowwise(handles, ncol, indices = None):
+    
+    padded = handles
+    if indices is None:
+        n = len(handles)
+        nrow = int(np.ceil(n / ncol))
+
+        # Add dummy entries if uneven
+        padded += [None] * (nrow * ncol - n)
+
+        # Reorder row-wise
+        indices = np.arange(nrow * ncol).reshape(nrow, ncol).T.flatten()
+
+    return [padded[i] for i in indices if padded[i] is not None]
+
+
+def get_custom_handles(handles, labels, rowwise=False, ncol=3, custom_order=None):
+        # Extract unique models and their colors
+        model_colors = {}
+        for handle, label in zip(handles, labels):
+            if ("prior" not in label) and ("NID" not in label):
+                model = label
+                model_colors[model] = handle.get_color()
+
+        # Create custom legend handles
+        custom_handles = [
+            Line2D([0], [0], color='black', linestyle='-', linewidth=3, label='Posterior'),
+            Line2D([0], [0], color='black', linestyle='--', linewidth=3, label='Prior'),
+            Patch(edgecolor='gray', facecolor='none', linewidth=3, label='NID 2025'),
+        ]
+
+        # Add model handles
+        custom_handles += [
+            Patch(facecolor=color, label=model)
+            for model, color in model_colors.items()
+        ]
+
+        return reorder_handles_rowwise(custom_handles, ncol, custom_order) if rowwise else custom_handles
+
+
 def add_legend(
     fig: Figure,
     set_global_leg: bool,
     annex_mode: bool,
     plot_inventory: bool,
     inventory_years: int | list[int] | None = None,
+    legend_loc: tuple[float, float] | None = None,
+    custom_order: list[int] | None = None,
 ):
     """
     Add legend.
@@ -801,9 +843,9 @@ def add_legend(
     if set_global_leg:
 
         if isinstance(fig.axes[0], list):
-            legend_loc = (0.5, 1.1)
+            legend_loc = legend_loc if legend_loc else (0.5, 1.1)
         else:
-            legend_loc = (0.5, 1.15)
+            legend_loc = legend_loc if legend_loc else (0.5, 1.15)
 
         # Get all handles and labels
         handles, labels = [], []
@@ -823,14 +865,17 @@ def add_legend(
         labels.extend(inv_labels)
         # Remove duplicated labels, keep original order
         unique_labels = dict(zip(labels, handles))
+        handles = list(unique_labels.values())
+        labels = list(unique_labels.keys())
 
-        n_labels = len(unique_labels)
+        n_labels = len(labels)      
+
+        custom_handles = get_custom_handles(handles, labels, rowwise = True, custom_order=custom_order)
 
         fig.legend(
-            unique_labels.values(),
-            unique_labels.keys(),
+            handles = custom_handles,
             loc="upper center",
-            ncol=(n_labels if n_labels <= 6 else n_labels // 2 + n_labels % 2),
+            ncol=3, #(n_labels if n_labels <= 6 else n_labels // 2 + n_labels % 2),
             borderpad=0.4,
             columnspacing=1.0,
             bbox_to_anchor=legend_loc,
@@ -844,9 +889,12 @@ def add_legend(
         else:
             n_inv = 0
         for ax in fig.axes:
-            _, labels = ax.get_legend_handles_labels()
-            ncol = 3 if annex_mode else 2
-            leg = ax.legend(ncol=ncol, borderpad=0.4, columnspacing=1.0)
+            handles, labels = ax.get_legend_handles_labels()
+            ncol = 2 #if annex_mode else 1
+
+            custom_handles = get_custom_handles(handles, labels)
+
+            leg = ax.legend(handles=custom_handles, ncol=ncol, borderpad=0.4, columnspacing=1.0,bbox_to_anchor=legend_loc, loc='lower center',)
 
             handle_name = (
                 "legend_handles"
@@ -1039,6 +1087,8 @@ def plot_country_flux(
     only_overlapping: bool = True,
     add_label: bool | str = False,
     split_models: bool | list[str] | list[list[str]] = False,
+    legend_loc: tuple[float, float] | None = None,
+    custom_label_order: list[int] | None = None,
 ) -> Figure | tuple[Figure, dict[str, dict]]:
     """
     Timeseries plot of prior and posterior country fluxes, from list of
@@ -1295,7 +1345,7 @@ def plot_country_flux(
         axes[-1], yearly_freq, plotted_data_df, aggreg_month, xticks_at_centre
     )
 
-    add_legend(fig, set_global_leg, annex_mode, plot_inventory, inventory_years)
+    add_legend(fig, set_global_leg, annex_mode, plot_inventory, inventory_years, legend_loc, custom_label_order)
 
     logger.info(
         "NOTE: If all the data is not within axis limits, adjust the fix_y_axes parameter"
