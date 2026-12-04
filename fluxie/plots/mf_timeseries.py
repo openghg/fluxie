@@ -1165,6 +1165,7 @@ def plot_sites_list_mf(
     data_on_single_graph: Literal["models", "sites"] = "sites",
     unc_type: Literal["Errorbar", "FillBetween"] = "FillBetween",
     obs_markers: list[str] = ["s", "v", "^", "<", ">", "p", "P", "*", "+"],
+    y_lim: list[float, float] | None = None,
 ) -> tuple[Figure, pd.DataFrame]:
     """
     Plot timeseries of multiple site, with subplots separated by site or model.
@@ -1325,6 +1326,8 @@ def plot_sites_list_mf(
 
         ax[iaxes].grid(color="lightgrey", linestyle="-", linewidth=0.7, which='both')
         ax[iaxes].set_axisbelow(True)
+        if y_lim is not None:
+            ax[iaxes].set_ylim(y_lim)
 
     logger.info(
         "If annotations in the histograms are not displaying correctly, adjust annotate_coords."
