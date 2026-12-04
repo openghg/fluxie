@@ -19,6 +19,8 @@ from matplotlib.ticker import NullFormatter
 from matplotlib import __version__ as mplt_version
 from matplotlib.container import BarContainer
 import matplotlib.colors as mcolors
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 
 from fluxie import config
 from fluxie.operators.regions import extract_region_flux, format_plot_regions
