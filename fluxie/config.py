@@ -5,11 +5,29 @@ import os
 
 logger = logging.getLogger(__name__)
 
+# NOTE Melo et al.: same colors as in De Longueville et al. (2026)
+cbf = {
+    "blue": (0/255, 114/255, 178/255),
+    "lightblue": (86/255, 180/255, 233/255),
+    "vermillion": (213/255, 94/255, 0/255),
+    "orange": (230/255, 159/255, 0/255),
+    "tealgreen": (0/255, 158/255, 115/255),
+    "lightgreen": (112/255, 196/255, 105/255),
+    "my_brown": (110/255, 71/255, 54/255),
+    "purple": (119/255, 92/255, 237/255),
+}
+
+# NOTE Melo et al.: color_palette used for flux timeseries plots with all models together
+#color_palette = {
+#    0: [[cbf["blue"], cbf["lightblue"]], [cbf["lightblue"], "skyblue"]],
+#    1: [[cbf["vermillion"], cbf["orange"]], [cbf["orange"], "orange"]],
+#    2: [[cbf["tealgreen"], cbf["lightgreen"]], [cbf["lightgreen"], "palegreen"]],
+#}
+
 color_palette = {
-    0: [["blue", "dodgerblue"], ["dodgerblue", "skyblue"], ["deepskyblue", "cyan"]],
-    1: [["purple", "mediumpurple"], ["deeppink", "pink"], ["darkorange", "red"]],
-    2: [["darkgreen", "green"], ["limegreen", "palegreen"], ["olive", "lightgreen"]],
-    3: [["darkorange", "orange"], ["gold", "khaki"], ["yellow", "lightyellow"]],
+    0: [[cbf["blue"], "dodgerblue"], [cbf["vermillion"], "khaki"], [cbf["lightblue"], "skyblue"]],
+    1: [[cbf["blue"], "dodgerblue"], [cbf["vermillion"], "khaki"], [cbf["lightblue"], "skyblue"]],
+    2: [[cbf["blue"], "dodgerblue"], [cbf["vermillion"], "khaki"], [cbf["lightblue"], "skyblue"]],
 }
 
 sector_color_palette = {
@@ -54,7 +72,8 @@ mf_labels = {
     "stdev_mf_observed_repeatability": "obs repeatability mf uncertainty",
     "stdev_mf_observed_variability": "obs variability mf uncertainty",
     "stdev_mf_model": "model uncertainty",
-    "stdev_mf_total": "total uncertainty",
+    "stdev_mf_total": "MDM uncertainty",
+    "observed_above_BC": "observed above baseline",
 }
 
 mf_color_index = {
@@ -122,11 +141,12 @@ def set_print_settings(presentation_mode: bool = False) -> dict[int, list]:
 
     if presentation_mode:
         # Set big font size (ideal for presentation slides)
-        plt.rc("font", size=15)
-        plt.rc("axes", titlesize=18)
-        plt.rc("axes", labelsize=16)
-        plt.rc("xtick", labelsize=15)
-        plt.rc("ytick", labelsize=15)
+        # NOTE Melo et al.: used for flux timeseries plots
+        plt.rc("font", size=14)
+        plt.rc("axes", titlesize=14)
+        plt.rc("axes", labelsize=14)
+        plt.rc("xtick", labelsize=14)
+        plt.rc("ytick", labelsize=14)
         plt.rc("legend", fontsize=14)
 
         annotate_coords = {"x": 0.58, "ytop": 0.7, "dy": 0.3}
@@ -137,12 +157,13 @@ def set_print_settings(presentation_mode: bool = False) -> dict[int, list]:
 
     else:
         # Set small font size (ideal for text documents)
-        plt.rc("font", size=11)
-        plt.rc("axes", titlesize=11)
-        plt.rc("axes", labelsize=10)
-        plt.rc("xtick", labelsize=11)
-        plt.rc("ytick", labelsize=11)
-        plt.rc("legend", fontsize=10)
+        # NOTE Melo et al.: used for mf timeseries, stats and spatial maps
+        plt.rc("font", size=12)
+        plt.rc("axes", titlesize=12)
+        plt.rc("axes", labelsize=12)
+        plt.rc("xtick", labelsize=12)
+        plt.rc("ytick", labelsize=12)
+        plt.rc("legend", fontsize=12)
 
         annotate_coords = {"x": 0.65, "ytop": 0.8, "dy": 0.2}
 
