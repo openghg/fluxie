@@ -12,6 +12,7 @@ from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from matplotlib.collections import LineCollection
 from matplotlib.cm import ScalarMappable
 import matplotlib.pyplot as plt
+import matplotlib.colors as mcolors
 from copy import deepcopy
 
 from fluxie import config
@@ -1120,3 +1121,91 @@ def stack_plot(
         bbox_to_anchor=(1, 0.5),
     )
     return ax
+
+
+def get_lighter_color(color: str | tuple[float]) -> str:
+    """
+    Blends some white into the original color
+    """
+
+    return mcolors.to_hex(tuple(0.6 * c + 0.4 for c in mcolors.to_rgb(color)))
+
+
+def autocomplete_model_colors(
+    models: list[str], model_colors: dict[str, list[str | tuple[float]]]
+) -> dict[str, list[str | tuple[float]]]:
+    """
+    Completes model_colors dictionary with missing models/colors by asigning default colors based on config.get_default_colors().
+
+    Args:
+        models: list of models for plotting
+        model_colors: dictionary with model keys and list of colors
+
+    Returns:
+        model_colors: update dictionary with all models and colors for plotting
+    """
+
+    model_colors = {m: color_list.copy() for m, color_list in model_colors.items()}
+
+    # Add second lighter color if not present
+    for color_list in model_colors.values():
+        if len(color_list) == 1:
+            color_list.append(get_lighter_color(color_list[0]))
+
+    # Add default colors to missing models
+    missing_models = [m for m in models if m not in model_colors]
+    default_colors = itertools.cycle(config.get_default_colors())
+    for m in missing_models:
+        new_color = next(default_colors)
+        model_colors[m] = [new_color, get_lighter_color(new_color)]
+
+    return model_colors
+
+
+def get_combined_models_dict(
+    models: list[str],
+    plot_combined: bool | list[bool],
+    combined_models_dict: dict[str, list[str]] | None,
+) -> dict[str, list[str]]:
+    """
+    Define dictionary with models to combine.
+
+    Args:
+        models (list):
+            List of models to plot.
+        plot_combined (bool | list of bool):
+            If True, the model is included in combined average result to be plotted. List must be of same size as models, e.g. [False, True, True].
+            If a single boolean is provided, the same flag is assumed for all models.
+        combined_models_dict (dict of lists):
+            Dictionary defining the different combined models to plot if plot_combined = True. Keys are the name of the combined model.
+
+    Returns:
+        combined_models_dict (dict of lists):
+            Updated dictionary defining the different combined models to plot.
+    """
+
+    if isinstance(plot_combined, bool) and plot_combined:
+        if combined_models_dict is None:
+            # combine all models
+            combined_models_dict = {"Mean": list(models)}
+        else:
+            # check if models to combine exist in the dataset
+            combined_model_list = sum(combined_models_dict.values(), [])
+            check_missing_models = set(combined_model_list) - set(models)
+            if check_missing_models:
+                raise ValueError(
+                    f"Models in `combined_model_list` are not available: {check_missing_models}. "
+                    f"Available models: {list(models)}"
+                )
+    else:
+        # get models to combine from list of booleans
+        if combined_models_dict is not None:
+            logger.warning(
+                "`combined_models_dict` will be re-written according to the elements of `plot_combined`. Label 'Mean' will be used in the plots."
+                " To combine the models listed in `combined_models_dict`, please set `plot_combined = True`."
+            )
+        combined_models_dict = {
+            "Mean": [m for (i, m) in enumerate(models) if plot_combined[i]]
+        }
+
+    return combined_models_dict
