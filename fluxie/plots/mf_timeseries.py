@@ -361,8 +361,8 @@ def _set_labels_and_colors(
             plot_color = model_color[config.mf_color_index.get(var, default_index)]
             if var in ["mf_observed", "observed_above_BC"] and len(vars_to_plot) > 1:
                 plot_color = "black"
-
-            plot_label = f"{model_label} {config.mf_labels.get(var, var)}"
+            # NOTE Melo et al.: quick fix for obs label
+            plot_label = f"{model_label} {config.mf_labels.get(var, var)}" if "observed" not in var else "Observations"
 
             ds_dict[m][var].attrs.update(
                 {"plot_label": plot_label, "plot_color": plot_color}
@@ -769,6 +769,7 @@ def plot_timeseries(
     )
 
     # Loop over all models
+    first_plot = True
     for i, m in enumerate(models):
 
         # Define plot_type specific settings
@@ -776,10 +777,14 @@ def plot_timeseries(
 
         # Loop over all variables to plot
         for var in include.keys():
-            res = add_line_scatter_plot(
-                ax[iax, 0], data_to_plot[m][var], plot_type, unc_type=unc_type
-            )
-            plotted_data_df = pd.concat([plotted_data_df, res], ignore_index=True)
+            # NOTE Melo et al.: quick fix to plot observed mf of first model only when plotting all models together
+            if ("observed" not in var) or (first_plot) or (plot_type == PlotTypes.SEPARATE):
+                res = add_line_scatter_plot(
+                    ax[iax, 0], data_to_plot[m][var], plot_type, unc_type=unc_type
+                )
+                plotted_data_df = pd.concat([plotted_data_df, res], ignore_index=True)
+
+        first_plot = False
 
         # Plot histogram
         if ax.shape[1] == 2:
@@ -1267,16 +1272,20 @@ def plot_sites_list_mf(
                     attrs_update["plot_color"] = "black"
                 label_add = f" {config.mf_labels.get(variable, variable)}"
                 attrs_update["plot_label"] += label_add
+                if variable in ["mf_observed", "observed_above_BC"]:
+                    attrs_update["plot_label"] = "Observations"
                 data_to_plot[m][variable].attrs.update(attrs_update)
-                res = add_line_scatter_plot(
-                    ax[ax_index],
-                    data_to_plot[m][variable],
-                    plot_type=plot_type,
-                    marker=obs_markers[marker_index],
-                    add_unc=include[variable],
-                    unc_type=unc_type,
-                )
-                plotted_data_df = pd.concat([plotted_data_df, res], ignore_index=True)
+
+                if im == 0 or variable not in ["mf_observed", "observed_above_BC"]: #Fix for Fig.S5: plot observations from the first model only
+                    res = add_line_scatter_plot(
+                        ax[ax_index],
+                        data_to_plot[m][variable],
+                        plot_type=plot_type,
+                        marker=obs_markers[marker_index],
+                        add_unc=include[variable],
+                        unc_type=unc_type,
+                    )
+                    plotted_data_df = pd.concat([plotted_data_df, res], ignore_index=True)
 
     for iaxes, label in enumerate(axes_looper):
         if data_on_single_graph == "models":
