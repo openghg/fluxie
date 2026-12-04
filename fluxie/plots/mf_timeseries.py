@@ -693,6 +693,7 @@ def plot_timeseries(
     unc_type: Literal["Errorbar", "FillBetween"] = "FillBetween",
     add_vline: list[str] | None = None,
     add_label: bool = False,
+    print_title: bool = True,
 ):
     """
     Timeseries plots of observations, modelled mole fractions, baseline mf and/or
@@ -811,7 +812,7 @@ def plot_timeseries(
         if plot_type in [PlotTypes.SEPARATE, PlotTypes.MULTIPLE_SITES]:
             plot_title = data_to_plot[m].attrs["label"]
         elif plot_type == PlotTypes.TOGETHER:
-            plot_title = "All models"
+            plot_title = "All models" if print_title else None
         elif plot_type == PlotTypes.DIFF:
             plot_title = f"Diff"
         else:
