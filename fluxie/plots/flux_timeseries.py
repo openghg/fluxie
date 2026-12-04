@@ -103,6 +103,7 @@ def create_fig_and_axes(
     nb_subplots: int,
     transpose: bool = False,
     nb_model_panels: int = 1,
+    constrained_layout: bool = True,
 ) -> Tuple[Figure, Axes]:
     """
     Create matplotib figure and axes object based on the number of subplots asked for and number of model panels.
@@ -131,7 +132,7 @@ def create_fig_and_axes(
         n_rows,
         n_cols,
         sharex=True,
-        constrained_layout=True,
+        constrained_layout=constrained_layout,
         figsize=(n_cols * 6, n_rows * 4),
     )
     if isinstance(axes, np.ndarray):
@@ -909,6 +910,14 @@ def add_legend(
             ]:
                 l.set_linewidth(3.0)
 
+        fig.subplots_adjust(
+            left=0.05,
+            right=0.95,
+            bottom=0.12,
+            top=0.95,
+            wspace=0.2
+        )
+
 
 def add_title(
     ax: Axes,
@@ -1090,6 +1099,7 @@ def plot_country_flux(
     add_label: bool | str = False,
     split_models: bool | list[str] | list[list[str]] = False,
     legend_loc: tuple[float, float] | None = None,
+    constrained_layout: bool = True,
     custom_label_order: list[int] | None = None,
 ) -> Figure | tuple[Figure, dict[str, dict]]:
     """
@@ -1201,7 +1211,7 @@ def plot_country_flux(
     nb_plot_models = len(plot_models)
 
     # Create figure
-    fig, axes = create_fig_and_axes(len(plot_regions), False, nb_plot_models)
+    fig, axes = create_fig_and_axes(len(plot_regions), False, nb_plot_models, constrained_layout)
 
     # Iterate over each regions
     for i, country in enumerate(plot_regions):
