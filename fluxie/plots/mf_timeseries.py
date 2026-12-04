@@ -16,7 +16,7 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import NullFormatter
 
 from fluxie import config
-from fluxie.plots.utils import set_min_decimal_points
+from fluxie.plots.utils import set_min_decimal_points, add_subplot_label, add_vlines
 from fluxie.types import VariableType
 from fluxie.operators.select import (
     FrequencyType,
@@ -679,6 +679,8 @@ def plot_timeseries(
     hist_kwargs: dict[str, any] = {},
     aggreg_month: bool = False,
     unc_type: Literal["Errorbar", "FillBetween"] = "FillBetween",
+    add_vline: list[str] | None = None,
+    add_label: bool = False,
 ):
     """
     Timeseries plots of observations, modelled mole fractions, baseline mf and/or
@@ -839,6 +841,10 @@ def plot_timeseries(
         ax[iax, 0].grid(color="lightgrey", linestyle="-", linewidth=0.7)
         ax[iax, 0].set_axisbelow(True)
 
+        # add vertical lines
+        if add_vline is not None:
+            add_vlines(ax[iax, 0], vline_dates=add_vline)
+
     if y_lim is None:
         y_lim = [min_mf - 0.05 * (max_mf - min_mf), max_mf + 0.1 * (max_mf - min_mf)]
 
@@ -850,6 +856,8 @@ def plot_timeseries(
             method = "set_ylim" if histogram_type == "violin" else "set_xlim"
             getattr(ax[iax, 1], method)(y_lim)
 
+    add_subplot_label(ax[:,0], add_label)
+    
     logger.info(
         "If annotations in the histograms are not displaying correctly, adjust annotate_coords."
     )

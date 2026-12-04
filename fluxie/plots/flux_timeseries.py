@@ -32,6 +32,8 @@ from fluxie.plots.utils import (
     update_list_params,
     autocomplete_model_colors,
     get_combined_models_dict,
+    add_subplot_label,
+    add_vlines,
 )
 
 logger = logging.getLogger(__name__)
@@ -958,47 +960,6 @@ def add_title(
         )
 
     ax.set_title(title)
-
-
-def add_subplot_label(axes: list[Axes], add_label: bool | str):
-
-    if not (add_label):
-        return
-
-    labels = string.ascii_lowercase
-    start_index = 0
-
-    # Get starting label if specified
-    if isinstance(add_label, str):
-        if add_label in labels:
-            start_index = labels.index(add_label.lower())
-        else:
-            raise KeyError(
-                f"{add_label=} is not a valid option. It must be set to True/False or to an ascii lowercase letter."
-            )
-
-    for i, ax in enumerate(axes):
-        label = f"{labels[i+start_index]})"
-        ax.text(
-            0.02, 0.98, label, transform=ax.transAxes, fontsize=14, va="top", ha="left"
-        )
-
-
-def add_vlines(ax: Axes, vline_dates: list[str]):
-    """
-    Add vertical lines to matplotlib axes at specified dates.
-    Args:
-        ax: axis to add vertical lines to.
-        vline_dates: list of dates (str) at which to add vertical lines.
-    """
-
-    for vline_date in vline_dates:
-        ax.axvline(
-            x=np.datetime64(vline_date),
-            color="grey",
-            linestyle="dotted",
-            linewidth=2.5,
-        )
 
 
 def add_secondary_yaxis(

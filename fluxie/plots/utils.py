@@ -6,12 +6,14 @@ import geopandas as gpd
 import logging
 import re
 import warnings
+import string
 
 from typing import Literal
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 from matplotlib.collections import LineCollection
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
+from matplotlib.axes import Axes
 from copy import deepcopy
 
 from fluxie import config
@@ -1108,3 +1110,48 @@ def get_combined_models_dict(
         }
 
     return combined_models_dict
+
+
+def add_subplot_label(axes: list[Axes], add_label: bool | str):
+
+    if not (add_label):
+        return
+
+    labels = string.ascii_lowercase
+    start_index = 0
+
+    # Get starting label if specified
+    if isinstance(add_label, str):
+        if add_label in labels:
+            start_index = labels.index(add_label.lower())
+        else:
+            raise KeyError(
+                f"{add_label=} is not a valid option. It must be set to True/False or to an ascii lowercase letter."
+            )
+
+    for i, ax in enumerate(axes):
+        label = f"{labels[i+start_index]})"
+        ax.text(
+            0.02, 0.98, label, transform=ax.transAxes, va="top", ha="left"
+        )
+
+
+def add_vlines(ax: Axes, vline_dates: str| list[str]):
+    """
+    Add vertical lines to matplotlib axes at specified dates.
+    Args:
+        ax: axis to add vertical lines to.
+        vline_dates: list of dates (str) at which to add vertical lines.
+    """
+
+    if isinstance(vline_dates, str):
+        vline_dates = [vline_dates]
+
+    for vline_date in vline_dates:
+        ax.axvline(
+            x=np.datetime64(vline_date),
+            color="grey",
+            linestyle="--",
+            linewidth=1,
+            dashes=(5,3),
+        )
