@@ -148,6 +148,7 @@ def plot_flux_map(
     combined_models_dict: dict[str, list[str]] | None = None,
     shrink_factor: float = 1.0,
     colobar_pad: float = 0.05,
+    ylabel: str = None,
 ) -> plt.Figure:
     """
     Plot posterior and prior fluxes and the difference between them for all models, time averaged.
@@ -352,7 +353,8 @@ def plot_flux_map(
                 ax_i.set_title(ds.attrs["model_label"])
             # Row titles
             if col == 0 and include_title_and_labels:
-                ax_i.set_ylabel(define_flux_label(var))
+                # NOTE: quick fix for Fig. S11 and S12 in Melo et al.
+                ax_i.set_ylabel(ylabel if ylabel else define_flux_label(var))
 
             # Add sites and markers if specified
             if add_sites and sites_info:
