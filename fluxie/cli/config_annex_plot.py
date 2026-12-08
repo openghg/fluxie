@@ -49,10 +49,8 @@ start_date_fgases = {
 # Models plotted as separate lines in the country flux plots (not included in the means),
 # only for the listed regions and species (model domain must cover the region)
 separate_models_country_flux = {
-    "GERMANY": {"ch4": ["ITMS-D"],
-                "sf6": ["ITMS-D"]},
-    "NETHERLANDS": {"ch4": ["ITMS-D"],
-                    "sf6": ["ITMS-D"]},
+    "GERMANY": {"ch4": ["ITMS-D"], "sf6": ["ITMS-D"]},
+    "NETHERLANDS": {"ch4": ["ITMS-D"], "sf6": ["ITMS-D"]},
 }
 
 # Models plotted as separate spatial maps (same colour scale as the PARIS mean map).
@@ -60,6 +58,20 @@ separate_models_country_flux = {
 separate_models_spatial_maps = {
     "GERMANY": {"ch4": {"ITMS": ["ITMS-D"]}, "sf6": {"ITMS": ["ITMS-D"]}},
     "NETHERLANDS": {"ch4": {"ITMS": ["ITMS-D"]}, "sf6": {"ITMS": ["ITMS-D"]}},
+}
+
+# Species whose spatial maps are plotted on the full model grid
+# instead of the inversion grid (e.g. because of ITMS-D)
+full_grid_maps = {
+    "GERMANY": ["ch4", "sf6"],
+    "NETHERLANDS": ["ch4", "sf6"],
+}
+
+# Models read from their own yearly file for the annual time series of monthly species
+# (e.g. ITMS-D, whose yearly file accounts for error correlations over the year)
+yearly_file_models = {
+    "GERMANY": {"ch4": ["ITMS-D"]},
+    "NETHERLANDS": {"ch4": ["ITMS-D"]},
 }
 
 # Species-specific start dates (the later one of this and the region start date is used)
@@ -689,7 +701,9 @@ class AnnexConfig:
                 if not settings:
                     continue
                 base_kwargs = settings.get(species, settings.get(period))
-                if base_kwargs is None:  # plot type not made for this species (e.g. seasonal cycle for yearly species)
+                if (
+                    base_kwargs is None
+                ):  # plot type not made for this species (e.g. seasonal cycle for yearly species)
                     continue
                 kwargs = dict(base_kwargs)
                 rolling_mean = kwargs.get("rolling_mean", False)
@@ -701,3 +715,6 @@ class AnnexConfig:
 
         ### Add separate models for the spatial maps (e.g. ITMS-D) for this region
         self.separate_models_spatial_maps = separate_models_spatial_maps.get(region, {})
+
+        self.full_grid_maps = full_grid_maps.get(region, [])
+        self.yearly_file_models = yearly_file_models.get(region, {})

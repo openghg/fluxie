@@ -132,8 +132,45 @@ def produce_plots(
             # Some models (e.g. ITMS-D) have no 'inversion_system' attribute, which is used in fluxie warnings
             for m, ds in ds_all_flux.items():
                 ds.attrs.setdefault("inversion_system", m.split("_")[0])
+
+            # Annual time series: some models (e.g. ITMS-D) are read from their yearly file,
+            # which accounts for error correlations over the year
+            ds_all_flux_annual = dict(ds_all_flux)
+            yearly_models = (
+                annex_config_data.yearly_file_models.get(species, [])
+                if period == "monthly"
+                else []
+            )
+            if yearly_models:
+                ds_yearly = read_model_output(
+                    annex_config_data.data_dir,
+                    "flux",
+                    species,
+                    yearly_models,
+                    config_data,
+                    period="yearly",
+                    add_sites_to_flux=True,
+                    read_standard_run=True,
+                )
+                for m, ds in ds_yearly.items():
+                    ds.attrs.setdefault("inversion_system", m.split("_")[0])
+                    # Put the yearly values on a monthly time axis (January = yearly value,
+                    # other months NaN). fluxie then resamples them like the monthly models
+                    # (same position mid-year). NaN months are ignored, so the yearly values
+                    # and uncertainties stay unchanged.
+                    years = ds.time.dt.year.values
+                    ds = ds.assign_coords(
+                        time=pd.to_datetime([f"{y}-01-01" for y in years])
+                    )
+                    monthly_time = pd.date_range(
+                        f"{years.min()}-01-01", f"{years.max()}-12-01", freq="MS"
+                    )
+                    ds_yearly[m] = ds.reindex(time=monthly_time)
+
+                ds_all_flux_annual.update(ds_yearly)
+
             ds_all_flux_scaled = slice_flux(
-                ds_all_flux,
+                ds_all_flux_annual,
                 config_data,
                 start_date,
                 end_date,
@@ -184,6 +221,15 @@ def produce_plots(
 
             # Re-slice the data
             start_date = annex_config_data.start_date_paris_window
+            ds_all_flux_scaled_annual = slice_flux(
+                ds_all_flux_annual,
+                config_data,
+                start_date,
+                end_date,
+                species=species,
+                country_flux_units_print=annex_config_data.country_flux_units_print,
+                flux_units_print=annex_config_data.flux_units_print,
+            )
             ds_all_flux_scaled = slice_flux(
                 ds_all_flux,
                 config_data,
@@ -197,7 +243,7 @@ def produce_plots(
             # 1.1) Plot annual country fluxes over PARIS time window
             print(f"- Annual country fluxes {start_date} - {end_date}")
             fig, res_dict = plot_country_flux(
-                ds_all_flux_scaled,
+                ds_all_flux_scaled_annual,
                 species=species,
                 model_colors=model_colors,
                 model_labels=model_labels,
@@ -274,10 +320,20 @@ def produce_plots(
 
         ### Spatial maps
         if "all" not in species:
+
+            # Map settings, on the full model grid for some species (e.g. DE/NL because of ITMS-D)
+            kwargs_maps_mean = dict(annex_config_data.kwargs_maps_mean)
+            kwargs_maps_seasonnal = dict(annex_config_data.kwargs_maps_seasonnal)
+            if species in annex_config_data.full_grid_maps:
+                for kw in (kwargs_maps_mean, kwargs_maps_seasonnal):
+                    kw["var"] = kw["var"].replace("_inversion_grid", "")
+
             # Select datasets to plot and re-slice the data.
             # "" = PARIS mean map, other keys = separate maps (e.g. "_ITMS")
             start_date = annex_config_data.start_date_spatial_maps
-            separate_maps = annex_config_data.separate_models_spatial_maps.get(species, {})
+            separate_maps = annex_config_data.separate_models_spatial_maps.get(
+                species, {}
+            )
             map_groups = {"": models_spatial_maps}
             map_groups.update({f"_{s}": models for s, models in separate_maps.items()})
             ds_maps = {
@@ -309,7 +365,7 @@ def produce_plots(
                     species, None
                 ),
                 **annex_config_data.kwargs_maps_general,
-                **annex_config_data.kwargs_maps_mean,
+                **kwargs_maps_mean,
             )
 
             if species in annex_config_data.monthly_species:
@@ -326,7 +382,7 @@ def produce_plots(
                         species, None
                     ),
                     **annex_config_data.kwargs_maps_general,
-                    **annex_config_data.kwargs_maps_seasonnal,
+                    **kwargs_maps_seasonnal,
                 )
 
     ### Network comparison maps
@@ -378,7 +434,7 @@ def set_thin_lines(fig, labels: list[str], linewidth: float = 1.5):
         for line in ax.get_lines():
             if line.get_label() in labels:
                 line.set_linewidth(linewidth)
-                
+
 
 def get_map_clim(fig):
     """Return the colour limits (vmin, vmax) of the first map in a figure."""
